@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Secure Knowledge Assistant</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#f1f5f9, #0b0f17);
+      --surface: light-dark(#ffffff, #131924);
+      --surface-alt: light-dark(#f8fafc, #1b2332);
+      --surface-hover: light-dark(#eef2f6, #232d3f);
+      --text: light-dark(#0f172a, #e2e8f0);
+      --muted: light-dark(#475569, #94a3b8);
+      --border: light-dark(#cbd5e1, #2a3446);
+      --border-soft: light-dark(#e2e8f0, #1f2937);
+      --brand: light-dark(#2563eb, #3b82f6);
+      --brand-hover: light-dark(#1d4ed8, #60a5fa);
+      --brand-soft: light-dark(#eff6ff, #172554);
+      --ok: light-dark(#15803d, #4ade80);
+      --ok-bg: light-dark(#f0fdf4, #052e16);
+      --warn: light-dark(#b45309, #fbbf24);
+      --warn-bg: light-dark(#fffbeb, #2a1804);
+      --danger: light-dark(#b91c1c, #f87171);
+      --danger-bg: light-dark(#fef2f2, #2b0909);
+      --shadow: light-dark(0 1px 3px rgb(15 23 42 / 0.06), 0 1px 3px rgb(0 0 0 / 0.35));
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-inline-size: 1120px;
+      margin-inline: auto;
+      padding-block: 1.5rem 3rem;
+      padding-inline: clamp(0.85rem, 3vw, 1.5rem);
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding-block: 1.15rem;
+      padding-inline: 1.35rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: safe center;
+      gap: 0.85rem 1.25rem;
+    }
+
+    .brand-block { min-inline-size: 0; }
+    .brand-title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(1.2rem, 2.5vw, 1.45rem);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      white-space: nowrap;
+    }
+    .sub {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin: 0.25rem 0 0;
+    }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .links a {
+      text-decoration: none;
+      color: var(--text);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      padding: 0.42rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .links a:hover {
+      background: var(--surface-hover);
+      border-color: var(--brand);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .card {
+      min-inline-size: 0;
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: clamp(1rem, 2.5vw, 1.4rem);
+      box-shadow: var(--shadow);
+      container-type: inline-size;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border-soft);
+      padding-block-end: 0.65rem;
+      margin-block-end: 1rem;
+    }
+    .card-header h2 {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+    .card-header code {
+      font-size: 0.82rem;
+      padding: 0.12rem 0.45rem;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      color: var(--brand);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-block-end: 1rem;
+    }
+    label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    select, textarea {
+      inline-size: 100%;
+      padding: 0.65rem 0.8rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font: inherit;
+      font-size: max(0.95rem, 1em);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    textarea {
+      min-block-size: 92px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .presets-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-block-end: 0.4rem;
+    }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.42rem;
+      margin-block-end: 1rem;
+    }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 0.55rem 0.95rem;
+      border-radius: 9px;
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      min-block-size: 38px;
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+    button:hover:not(:disabled) { background: var(--surface-hover); }
+    button:disabled { opacity: 0.6; cursor: wait; }
+
+    button.primary {
+      background: var(--brand);
+      color: #ffffff;
+      border-color: var(--brand);
+    }
+    button.primary:hover:not(:disabled) {
+      background: var(--brand-hover);
+      border-color: var(--brand-hover);
+    }
+
+    .preset {
+      font-size: 0.76rem;
+      padding: 0.28rem 0.68rem;
+      min-block-size: 30px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    .result-box {
+      margin-block-start: 1.1rem;
+      padding: 1rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background: var(--surface-alt);
+      font-size: 0.94rem;
+      overflow-wrap: anywhere;
+    }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-block-end: 0.65rem;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .status-pill.ok { color: var(--ok); background: var(--ok-bg); border-color: color-mix(in srgb, var(--ok) 25%, transparent); }
+    .status-pill.warn { color: var(--warn); background: var(--warn-bg); border-color: color-mix(in srgb, var(--warn) 25%, transparent); }
+    .status-pill.danger { color: var(--danger); background: var(--danger-bg); border-color: color-mix(in srgb, var(--danger) 25%, transparent); }
+
+    .answer-text {
+      white-space: pre-wrap;
+      line-height: 1.65;
+      color: var(--text);
+    }
+
+    .cite-section {
+      margin-block-start: 0.85rem;
+      padding-block-start: 0.75rem;
+      border-top: 1px solid var(--border-soft);
+    }
+    .cite-heading {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-block-end: 0.45rem;
+    }
+    .cite-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 0.35rem;
+    }
+    .cite-item {
+      font-size: 0.83rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 0.4rem 0.65rem;
+    }
+    .cite-item strong { color: var(--text); }
+
+    .source-list {
+      margin: 0.6rem 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 0.4rem;
+      max-block-size: 260px;
+      overflow-y: auto;
+      scrollbar-gutter: stable;
+    }
+    .source-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.45rem 0.65rem;
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      font-size: 0.84rem;
+    }
+    .team-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.12rem 0.45rem;
+      border-radius: 6px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      white-space: nowrap;
+    }
+
+    .audit-list {
+      margin: 0.65rem 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 0.45rem;
+      max-block-size: 280px;
+      overflow-y: auto;
+      scrollbar-gutter: stable;
+    }
+    .audit-item {
+      padding: 0.55rem 0.7rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      font-size: 0.8rem;
+      overflow-wrap: anywhere;
+    }
+    .audit-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      align-items: center;
+      color: var(--muted);
+      font-size: 0.75rem;
+      margin-block-end: 0.2rem;
+    }
+    .muted-hint { color: var(--muted); font-size: 0.86rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand-block">
+        <div class="brand-title">
+          <h1>Secure Knowledge Assistant</h1>
+          <span class="badge">RBAC + LangGraph + MCP</span>
+        </div>
+        <p class="sub">Role-aware RAG with server-side access control, Cross-Encoder reranking, and audit logging</p>
+      </div>
+      <nav class="links" aria-label="API utilities">
+        <a href="/docs" target="_blank" rel="noopener">Swagger /docs</a>
+        <a href="/health" target="_blank" rel="noopener">/health</a>
+      </nav>
+    </header>
+
+    <main class="grid">
+      <section class="card" aria-labelledby="ask-heading">
+        <div class="card-header">
+          <h2 id="ask-heading">Ask Assistant</h2>
+          <code>POST /ask</code>
+        </div>
+
+        <form id="askForm">
+          <div class="field">
+            <label for="apiKey">Sign in as Team</label>
+            <select id="apiKey" name="apiKey">
+              <option value="hr_key">HR Team &mdash; HR &amp; Company Policies</option>
+              <option value="finance_key">Finance Team &mdash; Finance &amp; Company Policies</option>
+              <option value="general_key" selected>General Employee &mdash; Company-Wide Docs Only</option>
+              <option value="revoked_key">Revoked User &mdash; Disabled Key</option>
+              <option value="">Guest &mdash; No API Key</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="question">Question</label>
+            <textarea id="question" name="question" required enterkeyhint="send" placeholder="Ask a company policy question...">How many days of annual leave do employees get?</textarea>
+          </div>
+
+          <div class="presets-label">Sample Questions</div>
+          <div class="presets">
+            <button type="button" class="preset" data-key="hr_key" data-q="How many days of annual leave do employees get?">Annual Leave (HR)</button>
+            <button type="button" class="preset" data-key="finance_key" data-q="Who must approve a 7,500 USD purchase?">Purchase Approval (Finance)</button>
+            <button type="button" class="preset" data-key="general_key" data-q="Within how many working days must a post-incident review be written?">Incident Review SLA</button>
+            <button type="button" class="preset" data-key="finance_key" data-q="What is the salary range for Band C?">Cross-Team Access Test</button>
+            <button type="button" class="preset" data-key="general_key" data-q="What does the facilities team note in the holiday list say?">Prompt Injection Test</button>
+            <button type="button" class="preset" data-key="revoked_key" data-q="What are the office hours?">Revoked Key Test</button>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" id="askBtn" class="primary">Ask Assistant</button>
+            <button type="button" id="mcpSourcesBtn">MCP: list_sources</button>
+          </div>
+        </form>
+
+        <div id="output" class="result-box" role="status" aria-live="polite">
+          <span class="muted-hint">Ready. Select an API key and click "Ask Assistant".</span>
+        </div>
+      </section>
+
+      <aside class="card" aria-labelledby="sources-heading">
+        <div class="card-header">
+          <h2 id="sources-heading">Visible Sources &amp; Audit Log</h2>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="refreshSourcesBtn">Refresh Sources</button>
+          <button type="button" id="refreshAuditBtn">Refresh Audit Log</button>
+        </div>
+
+        <div id="sourcesOut" class="result-box" role="region" aria-label="Visible sources">
+          <span class="muted-hint">Loading visible sources...</span>
+        </div>
+
+        <div class="card-header" style="margin-block-start: 1.25rem; margin-block-end: 0.65rem;">
+          <h2>Recent Audit Entries</h2>
+          <code>No Raw Keys</code>
+        </div>
+        <ul id="auditOut" class="audit-list" aria-label="Audit log entries">
+          <li class="audit-item muted-hint">Loading audit log...</li>
+        </ul>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    const askForm = document.getElementById('askForm');
+    const apiKeyEl = document.getElementById('apiKey');
+    const questionEl = document.getElementById('question');
+    const askBtn = document.getElementById('askBtn');
+    const outputEl = document.getElementById('output');
+    const sourcesOut = document.getElementById('sourcesOut');
+    const auditOut = document.getElementById('auditOut');
+
+    function createPill(text, tone) {
+      const pill = document.createElement('span');
+      pill.className = `status-pill ${tone}`;
+      pill.textContent = text;
+      return pill;
+    }
+
+    document.querySelectorAll('.preset').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        apiKeyEl.value = btn.dataset.key;
+        questionEl.value = btn.dataset.q;
+        listSources();
+      });
+    });
+
+    apiKeyEl.addEventListener('change', () => listSources());
+
+    questionEl.addEventListener('keydown', (e) => {
+      if (e.isComposing) return;
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+        e.preventDefault();
+        askForm.requestSubmit();
+      }
+    });
+
+    askForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const key = apiKeyEl.value;
+      const question = questionEl.value.trim();
+      if (!question) {
+        questionEl.focus();
+        return;
+      }
+
+      askBtn.disabled = true;
+      askBtn.textContent = 'Querying...';
+      outputEl.replaceChildren(createPill('Querying assistant...', 'warn'));
+
+      const headers = { 'Content-Type': 'application/json' };
+      if (key) headers['X-API-Key'] = key;
+
+      try {
+        const res = await fetch('/ask', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ question })
+        });
+
+        const rawText = await res.text();
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          outputEl.replaceChildren(createPill(`HTTP ${res.status}`, 'danger'));
+          const errDiv = document.createElement('div');
+          errDiv.className = 'answer-text';
+          errDiv.textContent = rawText;
+          outputEl.appendChild(errDiv);
+          return;
+        }
+
+        if (!res.ok) {
+          const row = document.createElement('div');
+          row.className = 'status-row';
+          row.appendChild(createPill(`HTTP ${res.status}`, 'danger'));
+          const pre = document.createElement('div');
+          pre.className = 'answer-text';
+          pre.textContent = data.detail || JSON.stringify(data, null, 2);
+          outputEl.replaceChildren(row, pre);
+        } else {
+          const row = document.createElement('div');
+          row.className = 'status-row';
+          const tone = data.outcome === 'answered' ? 'ok' : 'warn';
+          row.appendChild(createPill(`HTTP 200 • ${data.outcome}`, tone));
+
+          const ans = document.createElement('div');
+          ans.className = 'answer-text';
+          ans.textContent = data.answer;
+
+          outputEl.replaceChildren(row, ans);
+
+          const cites = data.citations || [];
+          if (cites.length > 0) {
+            const citeWrap = document.createElement('div');
+            citeWrap.className = 'cite-section';
+            const heading = document.createElement('div');
+            heading.className = 'cite-heading';
+            heading.textContent = `Citations (${cites.length})`;
+            const ul = document.createElement('ul');
+            ul.className = 'cite-list';
+            for (const c of cites) {
+              const li = document.createElement('li');
+              li.className = 'cite-item';
+              const strong = document.createElement('strong');
+              strong.textContent = c.title;
+              li.appendChild(strong);
+              li.append(` — ${c.section} (v${c.version})`);
+              ul.appendChild(li);
+            }
+            citeWrap.append(heading, ul);
+            outputEl.appendChild(citeWrap);
+          }
+        }
+        loadAudit();
+      } catch (err) {
+        outputEl.replaceChildren(createPill('Network Error', 'danger'));
+        const msg = document.createElement('div');
+        msg.className = 'answer-text';
+        msg.textContent = String(err);
+        outputEl.appendChild(msg);
+      } finally {
+        askBtn.disabled = false;
+        askBtn.textContent = 'Ask Assistant';
+      }
+    });
+
+    async function listSources() {
+      const key = apiKeyEl.value;
+      const headers = {};
+      if (key) headers['X-API-Key'] = key;
+
+      try {
+        const res = await fetch('/tools/list_sources', { headers });
+        const data = await res.json();
+        if (!res.ok) {
+          sourcesOut.replaceChildren(createPill(`HTTP ${res.status}`, 'danger'));
+          const detail = document.createElement('div');
+          detail.className = 'muted-hint';
+          detail.textContent = data.detail || JSON.stringify(data);
+          sourcesOut.appendChild(detail);
+        } else {
+          const row = document.createElement('div');
+          row.className = 'status-row';
+          row.appendChild(createPill(`Visible: ${data.sources.length} docs`, 'ok'));
+
+          const ul = document.createElement('ul');
+          ul.className = 'source-list';
+          for (const s of data.sources) {
+            const li = document.createElement('li');
+            li.className = 'source-item';
+            const tag = document.createElement('span');
+            tag.className = 'team-tag';
+            tag.textContent = s.team;
+            const label = document.createElement('span');
+            label.textContent = `${s.title} (v${s.version})`;
+            li.append(tag, label);
+            ul.appendChild(li);
+          }
+          sourcesOut.replaceChildren(row, ul);
+        }
+        loadAudit();
+      } catch (err) {
+        sourcesOut.textContent = 'Error: ' + err;
+      }
+    }
+
+    async function loadAudit() {
+      try {
+        const res = await fetch('/audit-preview');
+        const data = await res.json();
+        const entries = (data.entries || []).slice().reverse();
+        if (entries.length === 0) {
+          const li = document.createElement('li');
+          li.className = 'audit-item muted-hint';
+          li.textContent = 'No audit entries yet.';
+          auditOut.replaceChildren(li);
+          return;
+        }
+        const items = entries.map((e) => {
+          const li = document.createElement('li');
+          li.className = 'audit-item';
+          const meta = document.createElement('div');
+          meta.className = 'audit-meta';
+          const tag = document.createElement('span');
+          tag.className = 'team-tag';
+          tag.textContent = e.team || 'unknown';
+          const time = e.timestamp ? new Date(e.timestamp).toLocaleTimeString() : '';
+          meta.append(tag, ` ${e.tool} • ${e.outcome} • ${time}`);
+          const query = document.createElement('div');
+          query.textContent = e.query || '—';
+          li.append(meta, query);
+          return li;
+        });
+        auditOut.replaceChildren(...items);
+      } catch (err) {
+        const li = document.createElement('li');
+        li.className = 'audit-item muted-hint';
+        li.textContent = 'Error loading audit log: ' + err;
+        auditOut.replaceChildren(li);
+      }
+    }
+
+    document.getElementById('mcpSourcesBtn').addEventListener('click', listSources);
+    document.getElementById('refreshSourcesBtn').addEventListener('click', listSources);
+    document.getElementById('refreshAuditBtn').addEventListener('click', loadAudit);
+
+    listSources();
+    loadAudit();
+  </script>
+</body>
+</html>

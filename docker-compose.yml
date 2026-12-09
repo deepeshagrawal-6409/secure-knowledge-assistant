@@ -1,0 +1,17 @@
+services:
+  assistant:
+    build: .
+    container_name: secure-knowledge-assistant
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - DOCS_DIR=/app/sample_docs
+      - CHROMA_DIR=/app/data/chroma
+      - AUDIT_LOG_PATH=/app/logs/audit.jsonl
+    volumes:
+      - "../C2 Level _ Assessment /sample_docs:/app/sample_docs:ro"
+      - "./data:/app/data"
+      - "./logs:/app/logs"
+    restart: unless-stopped
